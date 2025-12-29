@@ -4,6 +4,10 @@
 
 **Xây dựng bằng:** NestJS (Backend) + Next.js (Frontend) + PostgreSQL (Database)
 
+**Video Demo:**
+
+[Expense-Tracker.webm](https://github.com/user-attachments/assets/ac08514e-96a8-4fca-a308-6e566648fac9)
+
 ---
 
 ## 🎯 Tính Năng Chính
