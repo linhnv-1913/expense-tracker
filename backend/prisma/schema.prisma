@@ -1,0 +1,98 @@
+// This is your Prisma schema file
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum TransactionType {
+  INCOME    // Thu nhập
+  EXPENSE   // Chi tiêu
+}
+
+enum CategoryType {
+  INCOME    // Danh mục thu nhập
+  EXPENSE   // Danh mục chi tiêu
+}
+
+// ============================================================================
+// MODELS
+// ============================================================================
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  avatar    String?
+  currency  String   @default("VND")
+
+  // Relations
+  transactions Transaction[]
+  categories   Category[]
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Transaction {
+  id        String          @id @default(cuid())
+  type      TransactionType
+  amount    Decimal         @db.Decimal(15, 2) // Max: 9,999,999,999,999.99
+  date      DateTime
+  note      String?         @db.VarChar(500)
+
+  // Foreign Keys
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Indexes
+  @@index([userId, date(sort: Desc)]) // For transaction list queries
+  @@index([categoryId])                // For category-based queries
+  @@index([userId, type])              // For income/expense filtering
+
+  @@map("transactions")
+}
+
+model Category {
+  id        String       @id @default(cuid())
+  name      String       @db.VarChar(100)
+  icon      String       @db.VarChar(50)  // Emoji or icon name
+  color     String       @db.VarChar(7)   // Hex color: #FF5733
+  type      CategoryType
+  isDefault Boolean      @default(false)  // System default categories
+
+  // Foreign Key (null for default categories, set for user custom categories)
+  userId    String?
+  user      User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Relations
+  transactions Transaction[]
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Unique constraint: name must be unique per user (for custom categories)
+  @@unique([userId, name])
+  @@index([userId, type])
+
+  @@map("categories")
+}
